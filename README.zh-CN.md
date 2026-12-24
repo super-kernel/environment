@@ -89,7 +89,7 @@ NULL
 
 ## 文档
 
-开发者文档用完整示例介绍各种来源、优先级、类型转换、`.env` 文件以及在应用中的用法：[SuperKernel Environment](https://github.com/super-kernel/.github/blob/main/docs/components/environment.zh-CN.md)。
+开发者文档用完整示例介绍各种来源、优先级、类型转换、`.env` 文件以及在应用中的用法：[SuperKernel Environment](https://github.com/super-kernel/.github/blob/main/docs/zh-CN/components/environment.md)。
 
 ## 许可证
 

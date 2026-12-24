@@ -89,7 +89,7 @@ NULL
 
 ## Documentation
 
-The developer documentation describes the sources, precedence, conversions, `.env` files, and use in an application with complete examples: [SuperKernel Environment](https://github.com/super-kernel/.github/blob/main/docs/components/environment.md).
+The developer documentation describes the sources, precedence, conversions, `.env` files, and use in an application with complete examples: [SuperKernel Environment](https://github.com/super-kernel/.github/blob/main/docs/en/components/environment.md).
 
 ## License
 
