@@ -72,9 +72,25 @@ final class EnvironmentTest extends TestCase
 
     public function testRejectsNonCanonicalPropertyNames(): void
     {
-        $this->expectException(InvalidPropertyNameException::class);
+        try {
+            new Environment([])->get('APP_NAME');
+            self::fail('A non-canonical name must fail.');
+        } catch (InvalidPropertyNameException $exception) {
+            self::assertSame(
+                'Property name "APP_NAME" must use non-empty lowercase dotted or kebab notation, such as "app.workers".',
+                $exception->getMessage(),
+            );
+        }
+    }
 
-        new Environment([])->get('APP_NAME');
+    public function testEscapesControlBytesOfARejectedPropertyName(): void
+    {
+        try {
+            new Environment([])->get("app.\nname");
+            self::fail('A name with a control byte must fail.');
+        } catch (InvalidPropertyNameException $exception) {
+            self::assertStringStartsWith('Property name "app.\\nname" must use', $exception->getMessage());
+        }
     }
 
     public function testRejectsNonScalarArraySourceValues(): void

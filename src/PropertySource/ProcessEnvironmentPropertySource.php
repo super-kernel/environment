@@ -9,6 +9,9 @@ use SuperKernel\Environment\Naming\PropertyName;
 
 use function getenv;
 
+/**
+ * Supplies properties from the process environment, reading `mail.port` as `MAIL_PORT`.
+ */
 final readonly class ProcessEnvironmentPropertySource implements PropertySourceInterface
 {
     public function name(): string

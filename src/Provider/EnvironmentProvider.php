@@ -9,6 +9,11 @@ use SuperKernel\Environment\Contract\EnvironmentInterface;
 use SuperKernel\Environment\Environment;
 use SuperKernel\Environment\PropertySource\ProcessEnvironmentPropertySource;
 
+/**
+ * Creates the default environment over the process environment.
+ *
+ * DI discovers it through #[FactoryProvider]; an application `#[Provider(EnvironmentInterface::class)]` replaces it.
+ */
 #[FactoryProvider(EnvironmentInterface::class)]
 final readonly class EnvironmentProvider
 {

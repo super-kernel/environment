@@ -4,6 +4,12 @@ declare(strict_types=1);
 
 namespace SuperKernel\Environment\Contract;
 
+/**
+ * Supplies raw property values to Environment; a source of your own implements it.
+ *
+ * Environment asks its sources from the last to the first, so a later source wins over an earlier one. A source receives
+ * only canonical names and returns a scalar or null.
+ */
 interface PropertySourceInterface
 {
     /**

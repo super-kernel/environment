@@ -81,7 +81,7 @@ NULL
 
 ## 需要了解的行为
 
-- 属性名称为小写，使用点或连字符，例如 `mail.port` 或 `app.feature-flag`。其他任何名称都会抛出 `SuperKernel\Environment\Exception\InvalidPropertyNameException`，消息为 `Property names must use non-empty lowercase dotted or kebab notation.`。
+- 属性名称为小写，使用点或连字符，例如 `mail.port` 或 `app.feature-flag`。其他任何名称都会抛出 `SuperKernel\Environment\Exception\InvalidPropertyNameException`，消息例如 `Property name "APP_NAME" must use non-empty lowercase dotted or kebab notation, such as "app.workers".`。
 - 对于类型不对的值，类型化读取方法抛出 `SuperKernel\Environment\Exception\InvalidEnvironmentValueException`，例如 `Environment property app.workers must be an integer; string provided.`。消息中从不包含值本身。
 - 布尔值接受 `1`、`0`、`true`、`false`、`yes`、`no`、`on` 和 `off`，不区分大小写。
 - 必需的 `.env` 文件缺失、不可读或格式错误时，抛出 `SuperKernel\Environment\Exception\PropertySourceLoadingException`；缺失的可选文件不提供任何值。
