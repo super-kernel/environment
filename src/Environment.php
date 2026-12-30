@@ -28,6 +28,9 @@ use function trim;
 use const FILTER_VALIDATE_FLOAT;
 use const FILTER_VALIDATE_INT;
 
+/**
+ * Reads properties from its sources, the last source winning, and converts them for the typed getters.
+ */
 final readonly class Environment implements EnvironmentInterface
 {
     /** @var list<PropertySourceInterface> */
@@ -35,6 +38,8 @@ final readonly class Environment implements EnvironmentInterface
 
     /**
      * @param list<PropertySourceInterface> $sources ordered from lowest to highest precedence
+     *
+     * @throws InvalidPropertySourceException When the sources are not a list of PropertySourceInterface
      */
     public function __construct(array $sources)
     {

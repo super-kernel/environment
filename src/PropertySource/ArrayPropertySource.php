@@ -14,11 +14,16 @@ use function is_scalar;
 use function is_string;
 use function sprintf;
 
+/**
+ * Supplies properties from an array of canonical names and scalar or null values, such as values for a test.
+ */
 final readonly class ArrayPropertySource implements PropertySourceInterface
 {
     /**
      * @param non-empty-string                          $name
      * @param array<string, string|int|float|bool|null> $values
+     *
+     * @throws InvalidPropertySourceException When the source name is empty or a value is neither scalar nor null
      */
     public function __construct(private string $name, private array $values)
     {

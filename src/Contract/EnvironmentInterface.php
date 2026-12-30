@@ -7,6 +7,12 @@ namespace SuperKernel\Environment\Contract;
 use SuperKernel\Environment\Exception\InvalidEnvironmentValueException;
 use SuperKernel\Environment\Exception\InvalidPropertyNameException;
 
+/**
+ * Reads typed application properties by canonical name, such as `mail.port` or `app.feature-flag`.
+ *
+ * A property that a source stores as null is present: has() reports true and the getters return null. The typed
+ * getters convert an explicit value and raise when it cannot be converted; an absent property returns null.
+ */
 interface EnvironmentInterface
 {
     /**

@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace SuperKernel\Environment\Exception;
 
-interface EnvironmentExceptionInterface
+use Throwable;
+
+/**
+ * Marks the exceptions of the Environment component.
+ */
+interface EnvironmentExceptionInterface extends Throwable
 {
 }

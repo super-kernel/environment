@@ -81,7 +81,7 @@ NULL
 
 ## Behavior to know
 
-- Property names are lowercase, with dots or hyphens, such as `mail.port` or `app.feature-flag`. Any other name raises `SuperKernel\Environment\Exception\InvalidPropertyNameException` with the message `Property names must use non-empty lowercase dotted or kebab notation.`
+- Property names are lowercase, with dots or hyphens, such as `mail.port` or `app.feature-flag`. Any other name raises `SuperKernel\Environment\Exception\InvalidPropertyNameException` with a message such as `Property name "APP_NAME" must use non-empty lowercase dotted or kebab notation, such as "app.workers".`
 - A typed accessor raises `SuperKernel\Environment\Exception\InvalidEnvironmentValueException` for a value of the wrong kind, such as `Environment property app.workers must be an integer; string provided.` The message never contains the value.
 - Booleans accept `1`, `0`, `true`, `false`, `yes`, `no`, `on`, and `off`, in any case.
 - A required `.env` file that is missing, unreadable, or malformed raises `SuperKernel\Environment\Exception\PropertySourceLoadingException`; a missing optional file contributes nothing.

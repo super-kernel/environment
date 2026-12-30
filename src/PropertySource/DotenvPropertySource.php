@@ -16,11 +16,17 @@ use function is_file;
 use function is_string;
 use function sprintf;
 
+/**
+ * Supplies properties from a dotenv file without changing $_ENV, $_SERVER, or the process environment.
+ */
 final readonly class DotenvPropertySource implements PropertySourceInterface
 {
     /** @var array<string, string> */
     private array $values;
 
+    /**
+     * @throws PropertySourceLoadingException When a required file is missing, or the file cannot be read or parsed
+     */
     public function __construct(private string $path, bool $optional = true)
     {
         if (!is_file($path)) {
