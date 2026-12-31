@@ -20,7 +20,7 @@ composer require super-kernel/environment
 - 数组、`.env` 文件和进程环境这三种来源。
 - 类型化的读取方法：属性缺失时返回 `null`，显式给出但类型不对的值会被拒绝。
 - 所有来源使用同一个属性名称，例如 `mail.port`：进程和 `.env` 来源把它读作 `MAIL_PORT`。
-- 一个读取进程环境的 `EnvironmentInterface` 容器条目。
+- 一个 `EnvironmentInterface` 容器条目：先读取进程环境，再读取项目的 `.env` 文件以及应用或包用 `#[PropertySource]` 声明的来源。
 
 它不会：
 
@@ -77,7 +77,8 @@ NULL
 | `SuperKernel\Environment\PropertySource\ArrayPropertySource` | 类 | 来自数组的属性，以属性名称为键。 |
 | `SuperKernel\Environment\PropertySource\DotenvPropertySource` | 类 | 来自一个 `.env` 文件的属性，默认是可选的。 |
 | `SuperKernel\Environment\PropertySource\ProcessEnvironmentPropertySource` | 类 | 来自进程环境的属性。 |
-| `SuperKernel\Environment\Provider\EnvironmentProvider` | 类 | `EnvironmentInterface` 的工厂提供者，只读取进程环境。 |
+| `SuperKernel\Environment\Attribute\PropertySource` | Attribute | 把带有它的 `PropertySourceInterface` 类按其 `priority` 加入容器的环境。 |
+| `SuperKernel\Environment\Provider\EnvironmentProvider` | 类 | `EnvironmentInterface` 的工厂提供者：先是进程环境，再是项目的 `.env` 文件和声明的来源。 |
 
 ## 需要了解的行为
 
@@ -85,7 +86,12 @@ NULL
 - 对于类型不对的值，类型化读取方法抛出 `SuperKernel\Environment\Exception\InvalidEnvironmentValueException`，例如 `Environment property app.workers must be an integer; string provided.`。消息中从不包含值本身。
 - 布尔值接受 `1`、`0`、`true`、`false`、`yes`、`no`、`on` 和 `off`，不区分大小写。
 - 必需的 `.env` 文件缺失、不可读或格式错误时，抛出 `SuperKernel\Environment\Exception\PropertySourceLoadingException`；缺失的可选文件不提供任何值。
-- 容器的默认环境不读取 `.env` 文件；应用通过提供自己的 `EnvironmentInterface` 来加入它。
+- 容器的环境首先询问进程环境，然后按 `priority` 从高到低询问用 `#[PropertySource]` 声明的来源和项目目录中的 `.env` 文件。`.env` 文件的优先级为 `0`，排在优先级相同的声明来源之前；优先级相同的声明来源保持其发现顺序。缺失的 `.env` 文件不提供任何值。
+- 项目目录来自 `SuperKernel\Contract\BasePathInterface`，由 `skernel build` 恢复的容器持有它；没有它的容器（例如测试容器）不读取 `.env` 文件。
+- 每个声明的来源都由容器创建，因此来源可以获得其构造函数依赖。在构造函数中需要 `EnvironmentInterface` 本身的来源构成循环依赖，报告为 `Circular dependency: SuperKernel\Environment\Contract\EnvironmentInterface -> <source> -> SuperKernel\Environment\Contract\EnvironmentInterface.`。
+- 格式错误的 `.env` 文件，或带有 `#[PropertySource]` 却没有实现 `PropertySourceInterface` 的类，会使 `EnvironmentInterface` 的查找失败，抛出 `Unable to invoke factory "SuperKernel\Environment\Provider\EnvironmentProvider" for container entry "SuperKernel\Environment\Contract\EnvironmentInterface".`。它的前一个异常是 `PropertySourceLoadingException`，或者是 `InvalidPropertySourceException`，例如 `<class> declares #[SuperKernel\Environment\Attribute\PropertySource] but does not implement SuperKernel\Environment\Contract\PropertySourceInterface.`。
+- 标记了 `#[Provider(EnvironmentInterface::class)]` 的应用类会替换容器的环境，声明的来源和 `.env` 文件也随之不再被读取。
+- 添加或修改声明的来源后，重新运行 `skernel build`，或者用会先构建的 `skernel run` 启动。
 
 ## 文档
 

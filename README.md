@@ -20,7 +20,7 @@ The package needs the `filter` extension, which PHP includes by default, and ins
 - Sources for arrays, `.env` files, and the process environment.
 - Typed accessors that return `null` for a missing property and reject an explicit value of the wrong kind.
 - One property name, such as `mail.port`, for every source: process and `.env` sources read it as `MAIL_PORT`.
-- A container entry for `EnvironmentInterface` that reads the process environment.
+- A container entry for `EnvironmentInterface` that reads the process environment, then the project's `.env` file and the sources that an application or a package declares with `#[PropertySource]`.
 
 It does not:
 
@@ -77,7 +77,8 @@ NULL
 | `SuperKernel\Environment\PropertySource\ArrayPropertySource` | Class | Properties from an array, keyed by property name. |
 | `SuperKernel\Environment\PropertySource\DotenvPropertySource` | Class | Properties from one `.env` file, optional by default. |
 | `SuperKernel\Environment\PropertySource\ProcessEnvironmentPropertySource` | Class | Properties from the process environment. |
-| `SuperKernel\Environment\Provider\EnvironmentProvider` | Class | The factory provider of `EnvironmentInterface`, reading the process environment only. |
+| `SuperKernel\Environment\Attribute\PropertySource` | Attribute | Adds the annotated `PropertySourceInterface` class to the container's environment, at its `priority`. |
+| `SuperKernel\Environment\Provider\EnvironmentProvider` | Class | The factory provider of `EnvironmentInterface`: the process environment, then the project's `.env` file and the declared sources. |
 
 ## Behavior to know
 
@@ -85,7 +86,12 @@ NULL
 - A typed accessor raises `SuperKernel\Environment\Exception\InvalidEnvironmentValueException` for a value of the wrong kind, such as `Environment property app.workers must be an integer; string provided.` The message never contains the value.
 - Booleans accept `1`, `0`, `true`, `false`, `yes`, `no`, `on`, and `off`, in any case.
 - A required `.env` file that is missing, unreadable, or malformed raises `SuperKernel\Environment\Exception\PropertySourceLoadingException`; a missing optional file contributes nothing.
-- The container's default environment does not read `.env` files; an application adds one by providing its own `EnvironmentInterface`.
+- The container's environment asks the process environment first, then the sources declared with `#[PropertySource]` and the `.env` file in the project directory, the higher `priority` first. The `.env` file has priority `0` and comes before declared sources of equal priority, which keep their discovery order. A missing `.env` file contributes nothing.
+- The project directory comes from `SuperKernel\Contract\BasePathInterface`, which a container restored from `skernel build` holds; a container without it, such as a test container, reads no `.env` file.
+- The container creates each declared source, so a source receives its constructor dependencies. A source that needs `EnvironmentInterface` itself is a circular dependency, reported as `Circular dependency: SuperKernel\Environment\Contract\EnvironmentInterface -> <source> -> SuperKernel\Environment\Contract\EnvironmentInterface.`
+- A malformed `.env` file, or a class declared with `#[PropertySource]` that does not implement `PropertySourceInterface`, fails the lookup of `EnvironmentInterface` with `Unable to invoke factory "SuperKernel\Environment\Provider\EnvironmentProvider" for container entry "SuperKernel\Environment\Contract\EnvironmentInterface".` Its previous exception is the `PropertySourceLoadingException`, or an `InvalidPropertySourceException` such as `<class> declares #[SuperKernel\Environment\Attribute\PropertySource] but does not implement SuperKernel\Environment\Contract\PropertySourceInterface.`
+- An application class marked `#[Provider(EnvironmentInterface::class)]` replaces the container's environment, and with it the declared sources and the `.env` file.
+- Run `skernel build` again after adding or changing a declared source, or start with `skernel run`, which builds first.
 
 ## Documentation
 
